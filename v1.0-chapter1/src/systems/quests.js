@@ -1,0 +1,14 @@
+'use strict';
+/* questLog — works out which objective is current by looking at the story flags. */
+class QuestLog {
+  constructor(state) { this.state = state; this.index = 0; this.onAdvance = null; }
+  get current() { return QUESTS[this.index] || null; }
+  get completed() { return QUESTS.slice(0, this.index); }
+  isDone(q) { return q.needs.every((f) => this.state.has(f)); }
+  /** Call after any flag changes. `silent` is used when loading a save. */
+  check(silent) {
+    const done = [];
+    while (this.current && this.isDone(this.current)) { done.push(this.current); this.index++; }
+    if (done.length && !silent && this.onAdvance) this.onAdvance(done, this.current);
+  }
+}
